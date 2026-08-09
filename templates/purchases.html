@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RBB - Relatório de Compras</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; background:#0b6fbf; color:#083049 }
+      .panel { max-width:900px; margin:40px auto; padding:20px; background: #ffffff; border-radius:8px }
+      a { color:#0b58a3 }
+      .back-btn { float:right; background:#ff7b25; color:#fff; padding:8px 12px; border-radius:6px; text-decoration:none }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <a class="back-btn" href="/dashboard">Voltar</a>
+      <h1>Relatório de Compras</h1>
+      <p>Usuário: {{ username }}</p>
+      {% if purchases %}
+        <ul>
+          {% for p in purchases %}
+            <li>{{ p }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>Sem compras registradas.</p>
+      {% endif %}
+    </div>
+  </body>
+</html>

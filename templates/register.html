@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RBB - Registrar</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; background: #0b6fbf; color: #fff }
+      .panel { max-width:420px; margin:40px auto; padding:20px; background: #ffffff; border-radius:8px; color:#083049 }
+      form { margin-top: 1rem; }
+      input[type="text"], input[type="password"] { padding: 8px; width: 100%; display:block; margin:8px 0; border-radius:4px; border:1px solid #d1d7de; background: #fff; color:#083049 }
+      input::placeholder { color: #8aa0b8 }
+      input[type="submit"] { padding: 8px 12px; background:#ff7b25; color:#fff; border:none; border-radius:4px }
+      .msg { color: #d9534f }
+      a { color: #0b58a3 }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <h1>Registrar - RBB</h1>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="msg">{{ messages[0] }}</div>
+      {% endif %}
+    {% endwith %}
+    <form method="post" action="/register">
+      <label for="username">Usuário</label>
+      <input id="username" name="username" type="text" required />
+      <label for="password">Senha</label>
+      <input id="password" name="password" type="password" required />
+      <input type="submit" value="Registrar" />
+    </form>
+    <p>Já tem conta? <a href="/login">Entrar</a></p>
+    </div>
+  </body>
+</html>

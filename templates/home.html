@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RBB - Bem vindo</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; background: linear-gradient(180deg,#0b6fbf 0%, #0a58a3 100%); color: #fff }
+      .hero { position:relative; min-height:100vh; display:flex; align-items:center; justify-content:center; }
+      .container { position:relative; z-index:2; max-width:480px; background: #ffffff; padding:24px; border-radius:8px; color:#083049 }
+      h1 { margin-top:0; color:#083049 }
+      label { display:block; margin-top:10px; color:#083049 }
+      input[type="text"], input[type="password"] { width:100%; padding:8px; margin:8px 0; border:1px solid #d1d7de; border-radius:4px; background: #fff; color:#083049 }
+      input::placeholder { color: #8aa0b8 }
+      input[type="submit"] { padding:8px 12px; background:#ff7b25; color:#fff; border:none; border-radius:4px; cursor:pointer }
+      .actions { margin-top:12px }
+      a { color:#0b58a3 }
+    </style>
+  </head>
+  <body>
+    <div class="hero">
+      <div class="container">
+        <h1>Bem vindo ao RBB</h1>
+        <form method="post" action="/login">
+          <label for="username">Login</label>
+          <input id="username" name="username" type="text" placeholder="Seu usuário" required />
+          <label for="password">Senha</label>
+          <input id="password" name="password" type="password" placeholder="Sua senha" required />
+          <input type="submit" value="Entrar" />
+        </form>
+        <div class="actions">
+          <p>ou <a href="/register">Registrar</a></p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

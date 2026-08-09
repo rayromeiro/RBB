@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RBB - Detalhes do Anúncio</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; background:#0b6fbf; color:#083049 }
+      .panel { max-width:900px; margin:40px auto; padding:20px; background:#ffffff; border-radius:8px }
+      .item { border-bottom:1px solid #e6eef6; padding:16px 0 }
+      .title { font-size:1.5rem; font-weight:700 }
+      .meta { color:#6b7785; font-size:0.95rem; margin-bottom:12px }
+      .content { margin:16px 0 }
+      .section { margin-top:24px }
+      .question { border:1px solid #d1d7de; border-radius:8px; padding:12px; margin-bottom:12px }
+      .answer { margin-top:8px; padding:10px; background:#f4f8ff; border-radius:6px }
+      .back-btn { float:right; background:#ff7b25; color:#fff; padding:8px 12px; border-radius:6px; text-decoration:none }
+      .msg { margin-bottom:16px; padding:12px 14px; background:#eaf5ff; color:#084b8a; border:1px solid #a7d1ff; border-radius:8px }
+      input[type="text"], textarea, select { width:100%; padding:10px; border:1px solid #d1d7de; border-radius:6px; margin-top:8px }
+      input[type="submit"] { margin-top:12px; background:#ff7b25; color:#fff; padding:10px 14px; border:none; border-radius:6px; cursor:pointer }
+      .sold { color:#d03f2a; font-weight:700 }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+      <a class="back-btn" href="/items">Voltar</a>
+      <h1>Detalhes do Anúncio</h1>
+      {% with messages = get_flashed_messages() %}
+        {% if messages %}
+          <div class="msg">{{ messages[0] }}</div>
+        {% endif %}
+      {% endwith %}
+      <div class="item">
+        {% if item.image %}
+          <div><img src="{{ item.image }}" alt="{{ item.title }}" style="max-width:300px;display:block;margin-bottom:16px;border-radius:6px;"/></div>
+        {% endif %}
+        <div class="title">{{ item.title }}</div>
+        <div class="meta">
+          Anunciante: {{ item.author }} | Categoria: {{ item.category or 'Sem categoria' }} | Preço: R$ {{ '%.2f'|format(item.price) }}
+        </div>
+        <div class="content">{{ item.content or 'Sem descrição adicional.' }}</div>
+        {% if not item.sold and username != item.author %}
+          <div class="msg">Clique em "Comprar este anúncio" para finalizar a compra.</div>
+        {% endif %}
+        {% if item.sold %}
+          <div class="sold">Este anúncio já foi vendido para {{ item.sold_to }} em {{ item.sold_at }}</div>
+        {% endif %}
+      </div>
+
+      {% if not item.sold and username != item.author %}
+        <div class="section">
+          <form action="/buy/{{ item.id }}" method="post">
+            <input type="submit" value="Comprar este anúncio" />
+          </form>
+        </div>
+      {% endif %}
+
+      <div class="section">
+        <h2>Perguntas</h2>
+        {% if item.questions %}
+          {% for q in item.questions %}
+            <div class="question">
+              <div><strong>{{ q.author }}</strong> perguntou:</div>
+              <div>{{ q.text }}</div>
+              {% if q.answer %}
+                <div class="answer"><strong>Resposta:</strong> {{ q.answer }}</div>
+              {% elif username == item.author %}
+                <form action="/items/{{ item.id }}/answer/{{ q.id }}" method="post">
+                  <textarea name="answer" rows="3" placeholder="Responda esta pergunta" required></textarea>
+                  <input type="submit" value="Responder" />
+                </form>
+              {% else %}
+                <div class="answer"><em>Aguardando resposta do anunciante.</em></div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <p>Nenhuma pergunta ainda.</p>
+        {% endif %}
+      </div>
+
+      <div class="section">
+        <h2>Fazer pergunta</h2>
+        {% if username != item.author %}
+          <form action="/items/{{ item.id }}/question" method="post">
+            <textarea name="question" rows="4" placeholder="Escreva sua pergunta aqui" required></textarea>
+            <input type="submit" value="Enviar pergunta" />
+          </form>
+        {% else %}
+          <p>Você é o anunciante deste item e pode responder perguntas acima.</p>
+        {% endif %}
+      </div>
+    </div>
+  </body>
+</html>

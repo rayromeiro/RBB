@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RBB</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 40px; background: linear-gradient(180deg,#0b6fbf 0%, #0a58a3 100%); color: #fff }
+      h1 { font-size: 2.4rem; margin-bottom: 0.5rem; }
+      p { font-size: 1rem; margin-top: 0; }
+      strong { font-weight: 700; }
+      a { color: #e6f3ff }
+    </style>
+  </head>
+  <body>
+    <h1>Bem vindo ao RBB, {{ username }}</h1>
+    <div style="max-width:720px;background:#ffffff;padding:20px;border-radius:8px;color:#083049">
+      <p><strong>Nome do cookie:</strong> Ray</p>
+      <p><strong>Valor:</strong> {{ username }}</p>
+      <p><a href="/items">Ver Itens</a> | <a href="/add">Adicionar</a> | <a href="/logout">Sair</a></p>
+    </div>
+  </body>
+</html>

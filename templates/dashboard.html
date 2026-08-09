@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RBB - Dashboard</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 40px; background: linear-gradient(180deg,#0b6fbf 0%, #0a58a3 100%); color:#fff }
+      ul { margin-top: 1rem }
+      .actions { margin-top: 12px; display:flex; gap:8px; flex-wrap:wrap }
+      .action-btn { padding:10px 14px; border-radius:6px; border:none; color:#fff; cursor:pointer; font-weight:600 }
+      .action-btn { background:#ff7b25 }
+      .action-btn.announce { background:#ff7b25 }
+      .action-btn.buy { background:#ff7b25 }
+      .action-btn.fav { background:#ff7b25 }
+      .action-btn.sales { background:#ff7b25 }
+      .action-btn.purchases { background:#ff7b25 }
+      .action-btn:hover { box-shadow:0 6px 18px rgba(0,0,0,0.12) }
+      .action-btn.active { opacity:0.95; }
+    </style>
+  </head>
+  <body>
+    <h1>RBB - Painel</h1>
+    <p>Usuário: {{ request.cookies.get('Ray') }} | <a href="/logout">Sair</a></p>
+    <h2>Funcionalidades do sistema</h2>
+    <ul>
+      <li>O sistema possui diversos usuários, que podem anunciar ou comprar produtos;</li>
+      <li>Cada usuário possui diversos anúncios;</li>
+      <li>Os anúncios estão organizados em categorias;</li>
+      <li>Os usuários podem realizar perguntas nos anúncios;</li>
+      <li>O usuário proprietário do anúncio pode responder uma pergunta;</li>
+      <li>Os usuários podem realizar compras de um anúncio (não existe carrinho de compras);</li>
+      <li>Os usuários podem criar listas de anúncios favoritos;</li>
+      <li>Os usuários podem consultar o seu relatório de vendas;</li>
+      <li>Os usuários podem consultar o seu relatório de compras.</li>
+    </ul>
+    <p><a href="/add">Adicionar Anúncio</a> | <a href="/items">Ver Anúncios</a></p>
+
+    <h2>Ações rápidas</h2>
+    <div class="actions">
+      <a class="action-btn announce" href="/add">Anunciar</a>
+      <a class="action-btn buy" href="/items">Comprar</a>
+      <a class="action-btn fav" href="/favorites">Favoritos</a>
+      <a class="action-btn sales" href="/sales">Relatório Vendas</a>
+      <a class="action-btn purchases" href="/purchases">Relatório Compras</a>
+    </div>
+  </body>
+</html>

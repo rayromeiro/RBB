@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RBB - Itens</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; background:#0b6fbf; color:#083049 }
+      .panel { max-width:900px; margin:40px auto; padding:20px; background: #ffffff; border-radius:8px; color:#083049 }
+      .item { border-bottom:1px solid #e6eef6; padding:8px 0 }
+      .title { font-weight:700 }
+      .hint { font-size:0.9rem; color:#2a5477; margin-bottom:4px }
+      .author { color:#6b7785; font-size:0.9rem }
+      .meta { color:#4a6170; font-size:0.9rem; margin-bottom:6px }
+      .msg { margin-bottom:16px; padding:14px 16px; background:#eaf5ff; border:1px solid #a7d1ff; border-radius:8px; color:#084b8a }
+      a { color:#0b58a3 }
+      .back-btn { float:right; background:#ff7b25; color:#fff; padding:8px 12px; border-radius:6px; text-decoration:none }
+    </style>
+  </head>
+  <body>
+    <div class="panel">
+    <a class="back-btn" href="/dashboard">Voltar</a>
+    <h1>Itens</h1>
+    <p>Usuário: {{ username }} | <a href="/add">Adicionar</a> | <a href="/logout">Sair</a></p>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="msg">{{ messages[0] }}</div>
+      {% endif %}
+    {% endwith %}
+    {% if items %}
+      {% for it in items %}
+        <div class="item">
+          {% if it.image %}
+            <div><img src="{{ it.image }}" alt="{{ it.title }}" style="max-width:200px;display:block;margin-bottom:8px;border-radius:6px;"/></div>
+          {% endif %}
+          <div class="title"><a href="/items/{{ it.id }}">{{ it.title }}</a></div>
+          {% if not it.sold and username != it.author %}
+            <div class="hint">Clique no nome para ver detalhes e comprar.</div>
+          {% endif %}
+          <div class="author">por {{ it.author }}</div>
+          <div class="meta">Categoria: {{ it.category or 'Sem categoria' }} | Preço: R$ {{ '%.2f'|format(it.price) }}</div>
+          <div class="content">{{ it.content }}</div>
+          {% if it.sold %}
+            <div class="sold">Vendido</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <p>Sem itens ainda.</p>
+    {% endif %}
+    </div>
+  </body>
+</html>
