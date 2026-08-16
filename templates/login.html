@@ -5,29 +5,138 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RBB - Login</title>
     <style>
-      body { font-family: Arial, sans-serif; margin: 40px; background: #fff; color: #111; }
-      h1 { font-size: 2.0rem; margin-bottom: 0.5rem; }
-      form { margin-top: 1rem; }
-      input[type="text"] { padding: 8px; width: 250px; }
-      input[type="submit"] { padding: 8px 12px; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #070b10, #111827 55%, #1b2a3a);
+        font-family: Arial, sans-serif;
+        color: #f4f7fb;
+      }
+      .window {
+        width: min(1100px, 90vw);
+        background: #dfe6eb;
+        border-radius: 12px 12px 8px 8px;
+        overflow: hidden;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      }
+      .chrome {
+        background: rgba(20, 24, 30, 0.96);
+        padding: 12px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .dots { display:flex; gap:8px; }
+      .dots span { width:11px; height:11px; border-radius:50%; display:block; }
+      .dots span:nth-child(1) { background:#ff5f57; }
+      .dots span:nth-child(2) { background:#febc2e; }
+      .dots span:nth-child(3) { background:#28c840; }
+      .tab {
+        background: rgba(255,255,255,0.08);
+        color: #eef3f8;
+        border-radius: 7px;
+        padding: 7px 14px;
+        font-size: 12px;
+      }
+      .content {
+        display: flex;
+        min-height: 560px;
+      }
+      .form-area {
+        flex: 1.7;
+        background: #e6ebef;
+        padding: 30px 36px;
+        color: #162633;
+      }
+      .side-area {
+        flex: 1;
+        background: #1b2634;
+        border-left: 1px solid rgba(255,255,255,0.08);
+      }
+      .panel {
+        max-width: 560px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 22px;
+        font-size: 2.2rem;
+        color: #1d2933;
+      }
+      label {
+        display: block;
+        margin: 14px 0 8px;
+        font-weight: 700;
+        color: #1d2d38;
+      }
+      input[type="text"], input[type="password"] {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #c9d1d8;
+        background: rgba(255,255,255,0.8);
+        border-radius: 7px;
+        font-size: 1rem;
+        color: #182635;
+      }
+      input[type="submit"] {
+        margin-top: 20px;
+        padding: 12px 18px;
+        border: none;
+        border-radius: 7px;
+        background: #ff7a1a;
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .msg {
+        color: #c12e2e;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+      .link {
+        display: inline-block;
+        margin-top: 18px;
+        color: #114d8c;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      @media (max-width: 780px) {
+        .content { display:block; }
+        .side-area { display:none; }
+      }
     </style>
   </head>
-  <body style="background:#0b6fbf; margin:0;">
-    <div style="max-width:420px;margin:40px auto;background:#ffffff;padding:20px;border-radius:8px;color:#083049;">
-      <h1>Login - RBB</h1>
-      {% with messages = get_flashed_messages() %}
-        {% if messages %}
-          <div style="color:#d9534f">{{ messages[0] }}</div>
-        {% endif %}
-      {% endwith %}
-      <form method="post" action="/login">
-        <label for="username">Seu nome:</label>
-        <input id="username" name="username" type="text" placeholder="Digite seu nome" required style="padding:8px;width:100%;margin:8px 0;border:1px solid #d1d7de;border-radius:4px;" />
-        <label for="password">Senha:</label>
-        <input id="password" name="password" type="password" placeholder="Digite sua senha" required style="padding:8px;width:100%;margin:8px 0;border:1px solid #d1d7de;border-radius:4px;" />
-        <input type="submit" value="Entrar" style="padding:8px 12px;background:#ff7b25;color:#fff;border:none;border-radius:4px;cursor:pointer;" />
-      </form>
-      <p style="margin-top:12px">ou <a href="/register">Registrar</a></p>
+  <body>
+    <div class="window">
+      <div class="chrome">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="tab">RBB - Login</div>
+      </div>
+      <div class="content">
+        <div class="form-area">
+          <div class="panel">
+            <h1>Login</h1>
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                <div class="msg">{{ messages[0] }}</div>
+              {% endif %}
+            {% endwith %}
+            <form method="post" action="/login">
+              <label for="username">Usuário</label>
+              <input id="username" name="username" type="text" placeholder="Digite seu usuário" required />
+              <label for="password">Senha</label>
+              <input id="password" name="password" type="password" placeholder="Digite sua senha" required />
+              <input type="submit" value="Entrar" />
+            </form>
+            <a class="link" href="/register">Criar conta</a>
+          </div>
+        </div>
+        <div class="side-area"></div>
+      </div>
     </div>
   </body>
 </html>

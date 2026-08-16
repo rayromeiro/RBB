@@ -18,8 +18,8 @@
       <p>Usuário: {{ username }}</p>
       {% if favorites %}
         <ul>
-          {% for f in favorites %}
-            <li>{{ f }}</li>
+          {% for item in favorites %}
+            <li><a href="/items/{{ item.id }}">{{ item.title }}</a> - {{ item.category }}</li>
           {% endfor %}
         </ul>
       {% else %}
