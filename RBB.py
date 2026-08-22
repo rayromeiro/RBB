@@ -2,75 +2,41 @@ import os
 from datetime import datetime
 from io import BytesIO
 
-import pymysql
 from flask import Flask, flash, make_response, redirect, render_template, request, url_for
+from flask_login import LoginManager, current_user, login_user, logout_user
 from flask_sqlalchemy import SQLAlchemy
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("RBB_SECRET", "dev-secret")
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get(
-    "DATABASE_URL",
-    "mysql+pymysql://root:root@localhost:3306/rbb"
-)
+database_path = os.path.join(os.path.dirname(__file__), "rbb.sqlite3").replace("\\", "/")
+sqlite_path = os.environ.get("RBB_SQLITE_PATH", database_path).replace("\\", "/")
+app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{sqlite_path}"
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
 
 db = SQLAlchemy(app)
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = "login"
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "static", "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 
-def ensure_database_exists():
-    uri = app.config["SQLALCHEMY_DATABASE_URI"]
-    if "mysql" not in uri:
-        return
-
-    parsed = uri.split("@")
-    if len(parsed) != 2:
-        return
-
-    credentials = parsed[0].replace("mysql+pymysql://", "")
-    host_and_db = parsed[1]
-    host_part = host_and_db.split("/")[-1]
-    host = host_and_db.split("/")[0].split(":")[0]
-    port = 3306
-    if ":" in host_and_db.split("/")[0]:
-        port = int(host_and_db.split("/")[0].split(":")[1])
-
-    user = credentials.split(":")[0]
-    password = credentials.split(":", 1)[1] if ":" in credentials else ""
-    db_name = host_part.split("?", 1)[0]
-
-    try:
-        connection = pymysql.connect(
-            host=host,
-            user=user,
-            password=password,
-            port=port,
-            autocommit=True,
-        )
-        with connection.cursor() as cursor:
-            cursor.execute(f"CREATE DATABASE IF NOT EXISTS `{db_name}`")
-        connection.close()
-    except Exception:
-        pass
-
-
 def ensure_user_email_column():
     try:
-        tables = db.session.execute(text("SHOW TABLES LIKE 'users'"))
-        if tables.fetchone() is None:
+        inspector = inspect(db.engine)
+        if not inspector.has_table("users"):
             return
 
-        columns = db.session.execute(text("SHOW COLUMNS FROM users LIKE 'email'"))
-        if columns.fetchone() is None:
+        column_names = {column["name"] for column in inspector.get_columns("users")}
+        if "email" not in column_names:
             db.session.execute(text("ALTER TABLE users ADD COLUMN email VARCHAR(120) NULL"))
             db.session.execute(text("UPDATE users SET email = CONCAT(username, '@example.com') WHERE email IS NULL OR email = ''"))
             db.session.execute(text("ALTER TABLE users MODIFY email VARCHAR(120) NOT NULL"))
@@ -96,6 +62,18 @@ class User(db.Model):
     sales = db.relationship("Purchase", foreign_keys="Purchase.seller_id", backref="seller_obj", lazy=True)
     questions = db.relationship("Question", foreign_keys="Question.author_id", backref="author_obj", lazy=True)
     favorites = db.relationship("Favorite", backref="user_obj", lazy=True)
+
+    def is_authenticated(self):
+        return True
+
+    def is_active(self):
+        return True
+
+    def is_anonymous(self):
+        return False
+
+    def get_id(self):
+        return str(self.id)
 
     def __repr__(self):
         return self.username
@@ -187,17 +165,25 @@ def seed_categories():
 
 
 with app.app_context():
-    ensure_database_exists()
     db.create_all()
     ensure_user_email_column()
     seed_categories()
 
 
 def get_logged_user():
-    username = request.cookies.get("Ray")
-    if not username:
-        return None
-    return User.query.filter_by(username=username).first()
+    if current_user.is_authenticated:
+        return current_user
+    return None
+
+
+@app.errorhandler(404)
+def page_not_found(error):
+    return render_template("paginaencontrada.html"), 404
+
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
 
 
 def require_login():
@@ -280,9 +266,8 @@ def register():
         db.session.add(user)
         db.session.commit()
 
-        resp = make_response(redirect(url_for("dashboard")))
-        resp.set_cookie("Ray", username)
-        return resp
+        login_user(user)
+        return redirect(url_for("dashboard"))
 
     return render_template("register.html")
 
@@ -290,13 +275,12 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        username = request.form.get("username", "").strip()
+        email = request.form.get("email", "").strip()
         password = request.form.get("password", "")
-        user = User.query.filter_by(username=username).first()
+        user = User.query.filter_by(email=email).first()
         if user and check_password_hash(user.password_hash, password):
-            resp = make_response(redirect(url_for("dashboard")))
-            resp.set_cookie("Ray", username)
-            return resp
+            login_user(user)
+            return redirect(url_for("dashboard"))
         flash("Usuário ou senha inválidos")
         return render_template("login.html")
     return render_template("login.html")
@@ -304,9 +288,8 @@ def login():
 
 @app.route("/logout")
 def logout():
-    resp = make_response(redirect(url_for("index")))
-    resp.delete_cookie("Ray")
-    return resp
+    logout_user()
+    return redirect(url_for("index"))
 
 
 @app.route("/dashboard")
@@ -941,7 +924,7 @@ def relatorio_pdf():
 
     elements = []
     elements.append(Paragraph("Relatório do Projeto RBB", title_style))
-    elements.append(Paragraph("O sistema foi desenvolvido em Flask com banco de dados em MySQL e funcionalidades de CRUD para usuários, categorias, itens, perguntas e compras.", normal_style))
+    elements.append(Paragraph("O sistema foi desenvolvido em Flask com banco de dados SQLite e funcionalidades de CRUD para usuários, categorias, itens, perguntas e compras.", normal_style))
     elements.append(Spacer(1, 18))
 
     quantidades = [
@@ -973,7 +956,7 @@ def relatorio_pdf():
     elements.append(Paragraph("2. Os CRUDs foram implementados com Flask-SQLAlchemy, seguindo a abordagem de persistência em banco de dados e manipulação dos registros por meio de classes ORM.", normal_style))
     elements.append(Paragraph("3. A autenticação foi construída com hash de senha e cookies de sessão, demonstrando uso de segurança e controle de acesso para usuários autenticados.", normal_style))
     elements.append(Paragraph("4. O sistema de anúncios, perguntas, respostas e compras segue a lógica de transações e relacionamento entre entidades, conforme os princípios de modelagem apresentados em aula.", normal_style))
-    elements.append(Paragraph("5. A migração do armazenamento em JSON para MySQL foi necessária para atender ao requisito da atividade de banco relacional, mantendo integridade e escalabilidade.", normal_style))
+    elements.append(Paragraph("5. O uso do SQLite atende ao requisito do deploy no PythonAnywhere, mantendo os dados em um banco relacional simples e portátil.", normal_style))
 
     doc.build(elements)
     pdf = buffer.getvalue()
